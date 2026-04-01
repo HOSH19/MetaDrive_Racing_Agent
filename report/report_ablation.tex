@@ -1,0 +1,391 @@
+% Reward Ablation Study Report
+% CS260R Mini Project - Phased documentation of 23 rounds (sequential)
+% Data from past_agents/ablation_scores.json and past_agents/*.zip (circuit/hairpin/rank)
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{multirow}
+
+\title{MetaDrive Racing PPO Agent\\
+Reward Shaping Ablation Study}
+\author{Shu Han Ho \\
+    UID: 706605995\\
+}
+\date{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\section{Introduction}
+
+This report documents a systematic ablation study over 22 rounds to optimize reward shaping for a PPO-based racing agent. The ablation unfolds in four phases.
+
+In Phase 1, we discovered the core reward structure (crash, route, horizon, multimap) and explored lane keeping, speed, curriculum, and dense rewards; none performed well. In Phase 2, we stripped back to a base PPO to isolate what mattered. 
+We selected n9\_best as our finetuning base because it ranked 8 on the online test server, even though other configs outperformed it offline. 
+
+In Phase 3, we generalized n9 across maps via multimap training and finetuning. In Phase 4, we aimed for competitive gains by adding tactical bonuses (accel, block, defend), but performance degraded.
+
+The best agent was found in Round 9. It consists of a minimal reward setup (crash 14, route 15, speed 0.02, mixed opponents) that ranked 8 online. 
+Overall lesson learnt was that simplicity outperformed complexity, especially where tactical additions degraded consistency.
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{0.94\textwidth}{!}{%
+\begin{tabular}{ll}
+\toprule
+Reward/Setting & Implementation \\
+\midrule
+\multicolumn{2}{l}{\textit{Core Reward Terms}} \\
+\hspace{2mm} speed & reward $\propto$ speed / $80$; sometimes gated or modulated by lane proximity \\
+\hspace{2mm} arrival & fixed bonus when route is completed (arrive\_dest) \\
+\hspace{2mm} route & reward $\propto$ (curr $-$ prev) progress along route each step \\
+\hspace{2mm} crash & penalty on episode end without finishing (optionally $ \times (1 - \text{completion})$) \\
+\hspace{2mm} early & fixed bonus for finishing route; plus bonus $\propto (1 - \text{step}/\text{horizon})$ if early \\
+\midrule
+\multicolumn{2}{l}{\textit{Additional Modifiers}} \\
+\hspace{2mm} lane & reward $\propto \min(1, d/$1.75$)$; $d =$ distance to lane edge \\
+\hspace{2mm} speed\_scale\_by\_lane\_safety & speed reward $\propto \min(1, d/$1.5$)$ \\
+
+\midrule
+\multicolumn{2}{l}{\textit{Training Regime and Configs}} \\
+\hspace{2mm} horizon & max episode length (steps) \\
+\hspace{2mm} n\_steps & number of rollout steps per env before PPO update \\
+\hspace{2mm} multimap & multi-map training \\
+\hspace{2mm} opponent (aggressive/mixed) & opponent type: random, aggressive, or mixed policies \\
+\hspace{2mm} VecNorm & VecNormalize for obs normalization (norm\_obs=True) \\
+\hspace{2mm} curriculum & training schedule: still $\rightarrow$ aggressive $\rightarrow$ mixed opponents \\
+\hspace{2mm} dense & denotes combination: lane + speed\_scale\_by\_lane\_safety \\
+
+\bottomrule
+\end{tabular}
+}
+\caption{Phase 1 and 2 rewards and training regime (\texttt{env.py}, \texttt{train.py}).}
+\label{tab:phase1-rewards}
+\end{table}
+
+%==============================================================================
+\section{Phase 1: Core Rewards}
+%==============================================================================
+
+\subsection{Overview}
+
+With no prior knowledge of which reward terms mattered, we began by isolating single parameters. 
+We hypothesized that a moderate crash penalty might reduce over-cautiousness; a stronger route-completion signal might guide the agent through hairpins; and varying arrival/speed could shift the trade-off between finishing and surviving. Table~\ref{tab:phase1-rewards} summarizes the reward implementation in (\texttt{env.py}) for this phase.
+
+Round 1 isolated speed, arrival, and route coefficients. Rounds 2 to 4 refined the crash grid, route completion, survival bonus, and tested horizon, opponent policy, multimap, and VecNormalize. Rounds 5 to 7 extended exploration with lane keeping, speed scaling, curriculum learning, dense rewards, and mixed opponents. 
+Table~\ref{tab:phase1} summarizes the results from Rounds 1 to 7.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{clcccl}
+\toprule
+Round & Config & Ablated & Circuit & Hairpin & Avg \\
+\midrule
+1 & arr50 & \multirow{5}{*}{speed, arrival, route} & 95.3\% & 73.4\% & 84.4\% \\
+1 & no\_gate & & 90.3\% & 64.9\% & 77.6\% \\
+1 & route40 & & 85.9\% & 62.5\% & 74.2\% \\
+1 & speed\_hi (0.04) & & 97.7\% & 76.4\% & 87.0\% \\
+1 & speed\_lo (0.01) & & 61.0\% & 32.2\% & 46.6\% \\
+\midrule
+2 & arr50\_route40 & \multirow{4}{*}{crash, arrival, route} & 96.2\% & 78.4\% & 87.3\% \\
+2 & crash12 & & 77.1\% & 89.5\% & 83.3\% \\
+2 & crash12\_arr50 & & 99.3\% & 69.0\% & 84.1\% \\
+2 & crash14 & & 87.0\% & 89.2\% & \textbf{88.1\%} \\
+\midrule
+3 & crash14 & \multirow{4}{*}{route, early} & 78.0\% & 84.9\% & 81.5\% \\
+3 & crash14\_early10 & & 85.3\% & 48.4\% & 66.9\% \\
+3 & crash14\_route30 & & 95.9\% & 91.1\% & \textbf{93.5\%} \\
+\midrule
+4 & crash14\_route15 & \multirow{5}{*}{\shortstack{horizon, route, opponent\\ multimap, VecNorm}} & 91.8\% & 72.2\% & 82.0\% \\
+4 & crash14\_route30\_horizon & & 99.5\% & 84.9\% & \textbf{92.2\%} \\
+4 & crash14\_route30\_mm & & 81.1\% & 77.1\% & 79.1\% \\
+4 & crash14\_route30\_opp & & 90.2\% & 72.3\% & 81.3\% \\
+4 & crash14\_vecnorm & & 1.2\% & 3.1\% & 2.2\% \\
+\midrule
+5 & crash12\_lane02\_speed04 & \multirow{3}{*}{crash, lane, speed} & 90.2\% & 93.5\% & \textbf{91.9\%} \\
+5 & crash14\_lane02\_scale & & 79.2\% & 89.4\% & 84.3\% \\
+5 & crash14\_route15\_lane02 & & 83.3\% & 87.3\% & 85.3\% \\
+\midrule
+6 & crash14\_mm\_speed04 & \multirow{2}{*}{early, multimap} & 89.8\% & 72.5\% & 81.2\% \\
+6 & crash14\_route15\_early10 & & 87.1\% & 93.3\% & \textbf{90.2\%} \\
+\midrule
+7 & crash14\_curriculum & \multirow{3}{*}{mixed, dense, curriculum} & 75.7\% & 65.9\% & 70.8\% \\
+7 & crash14\_mm\_dense & & 99.3\% & 66.1\% & 82.7\% \\
+7 & crash14\_route15\_mixed & & 90.5\% & 84.8\% & \textbf{87.7\%} \\
+\bottomrule
+\end{tabular}
+\caption{Rounds 1 to 7 Ablations Results.}
+\label{tab:phase1}
+\end{table}
+
+\subsection{Analysis / Lessons Learnt}
+
+Table~\ref{tab:phase1} shows that a moderate crash penalty worked because it discourages crashes without making the agent overly cautious; too high stifles exploration, too low fails to penalize risky behavior. 
+Route completion and speed coefficients in a moderate range gave a stronger progress signal than the default without overwhelming the reward. 
+Early arrival bonus helped in some contexts (Round 6 with route15) but degraded performance when route was weak (Round 3). 
+Horizon likely improved planning over longer stretches.
+
+As Table~\ref{tab:phase1} indicates, mixed opponents helped by exposing the agent to varied behaviors. 
+VecNormalize caused catastrophic failure, likely by distorting the reward scale. 
+Curriculum learning and dense rewards degraded performance, possibly by adding conflicting or noisy signals. 
+Lane keeping and speed scale by lane safety may have conflicted with other terms. 
+
+%==============================================================================
+\section{Phase 2: Base PPO \& Best Model Selection }
+%==============================================================================
+
+\subsection{Overview}
+
+Having explored reward structure and training regime (Rounds 1 to 7) without success, we stripped everything back to a base PPO on default rewards to isolate speed and rollout size. 
+Round 8 ablates speed coefficient and rollout size with no curriculum, multimap, or mixed opponents. 
+Round 9 swept speed coefficient on the Round 7 best to find the optimal balance. 
+Table~\ref{tab:phase2} shows the results.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{cllcccl}
+\toprule
+Round & Config & Ablated & Circuit & Hairpin & Avg & \shortstack{Online\\Ranking} \\
+\midrule
+8 & baseline & \multirow{5}{*}{speed, n\_steps} & 90.1\% & 78.9\% & 84.5\% & 28 \\
+8 & steps\_1024 & & 95.2\% & 72.8\% & 84.0\% & -- \\
+8 & steps\_2048 & & 90.3\% & 68.2\% & 80.3\% & -- \\
+8 & speed\_001 & & 98.5\% & 82.4\% & \textbf{90.5\%} & 20 \\
+8 & speed\_006 & & 85.9\% & 75.6\% & 80.8\% & -- \\
+\midrule
+9 & speed005 & \multirow{4}{*}{speed} & 48.8\% & 79.0\% & 63.9\% & 24 \\
+9 & speed010 & & 75.7\% & 40.5\% & 58.1\% & -- \\
+9 & speed015 & & 72.5\% & 36.7\% & 54.6\% & -- \\
+9 & speed020 & & 93.9\% & 72.6\% & \textbf{83.3\%} & 8 \\
+\bottomrule
+\end{tabular}
+\caption{Rounds 8 to 9 Ablations Results.}
+\label{tab:phase2}
+\end{table}
+
+Table~\ref{tab:phase2-online} compares our speed020 agent (Rank 8 online) against the online server's Hard, Medium, and Easy reference agents.
+Our agent achieved a 62.7\% win rate and 92.6\% average route completion, outperforming all reference agents. 
+This validated our choice of speed020, which is n9\_best, as the finetuning base for later phases.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Agent & Win Rate & Episodes & Wins & Losses & ELO & Avg Route \\
+\midrule
+Ours (n9\_best) & 62.7\% & 464 & 291 & 173 & 1448 & 92.6\% \\
+Hard & 60.2\% & 7448 & 4480 & 2968 & 7000 & 93.8\% \\
+Medium & 53.5\% & 7440 & 3979 & 3461 & 3496 & 91.4\% \\
+Easy & 23.9\% & 9576 & 2290 & 7286 & $-$11816 & 67.5\% \\
+\bottomrule
+\end{tabular}
+\caption{Online server comparison against Hard/Medium/Easy reference agents.}
+\label{tab:phase2-online}
+\end{table}
+
+
+
+\subsection{Analysis / Lessons Learnt}
+
+Table~\ref{tab:phase2} shows that a small speed coefficient on the Round 7 base worked best because it balanced the incentive to maintain speed with stability; higher values over-weighted speed and hurt hairpin performance.
+Shorter rollouts were sufficient; longer ones did not help, likely because the task did not benefit from them and they may have increased variance.
+
+Table~\ref{tab:phase2-online} indicates that online ranking favored n9\_best over higher-offline configs, suggesting better generalization to unseen tracks and opponents. 
+We therefore selected it as the finetuning base for future ablation rounds.
+
+%==============================================================================
+\section{Phase 3: Fine-Tuning \& Generalization}
+%==============================================================================
+
+\subsection{Overview}
+
+With n9\_best selected as our finetuning base, we sought to generalize across maps. Circuit and Hairpin have different geometries; an agent trained only on one may overfit. We hypothesized that multimap training, longer training, and lane keeping could improve balance. Table~\ref{tab:phase3-rewards} lists the reward terms relevant to this phase.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{ll}
+\toprule
+Term & Implementation \\
+\midrule
+lane\_keeping & $r = \text{coef} \times \min(1, d/1.75)$, with $d =$ distance to lane edge \\
+speed & $r = \text{coef} \times (\text{speed}/80)$ \\
+multimap & agent is trained on both circuit and hairpin maps in alternation \\
+n\_steps & longer rollout length ($n$) per PPO update (e.g., 4096 steps instead of 2048) \\
+corner & lane\_keeping~0.02, early\_bonus\_max~10, speed\_scale\_by\_lane\_safety~False \\
+lr & learning rate, e.g.\ $1\mathrm{e}{-5}$ as ablated \\
+map & training map: circuit, hairpin, or alternating (multimap) \\
+early\_bonus & $r = \max(0, \text{early\_bonus\_max} \times (1 - \text{step}/\text{horizon}))$, added on early arrival \\
+\bottomrule
+\end{tabular}
+\caption{Definitions of Phase 3 reward terms and ablation factors (\texttt{env.py}).}
+\label{tab:phase3-rewards}
+\end{table}
+
+Round 10 tested higher speed coefficients and lane keeping. Round 11 compared n9\_best with multimap vs larger rollout vs corner-focused variants. Rounds 12 to 14 finetuned n9\_best on multimap, circuit, and hairpin with varying learning rates and lane keeping. Rounds 13 and 14 explored circuit200k as base and speed/early\_bonus variants. Table~\ref{tab:phase3} summarizes these results.
+
+\subsection{Analysis / Lessons Learnt}
+
+Table~\ref{tab:phase3} shows that high speed and low early bonus (mm\_s040\_e05) worked, which is surprising as it was able to balance fast speed with control. 
+Lane keeping (lane10) helped balance Circuit vs Hairpin by nudging the agent toward safer lanes. 
+Finetune steps in the 100k--200k range were enough to adapt without overfitting.
+
+As Table~\ref{tab:phase3} indicates, multimap training (mm\_s040\_e05) exposed the agent to both track geometries and improved generalization. 
+Circuit200k as a base worked well because circuit-first training established a strong policy that could be adapted. 
+Corner-focused variants underperformed, suggesting the task potentially confused the agent more than it helped. 
+
+Another Rank 8 contender emerged, this time circuit\_200k in Round 12.
+Therefore, we focused on finetuning both Circuit200k, together with n9\_best, for future ablation rounds. 
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{cllcccl}
+\toprule
+Round & Config & Ablated & Circuit & Hairpin & Avg & \shortstack{Online\\Ranking} \\
+\midrule
+10 & lane05 & \multirow{5}{*}{lane\_keeping, speed} & 78.6\% & 69.0\% & 73.8\% & -- \\
+10 & lane10 & & 75.9\% & 73.0\% & \textbf{74.4\%} & 15 \\
+10 & speed040 & & 36.4\% & 42.7\% & 39.5\% & -- \\
+10 & speed060 & & 36.8\% & 49.5\% & 43.2\% & -- \\
+\midrule
+11 & mm & \multirow{5}{*}{multimap, n\_steps, corner} & 90.3\% & 62.7\% & \textbf{76.5\%} & 18 \\
+11 & mm\_corner & & 81.2\% & 51.7\% & 66.4\% & -- \\
+11 & nsteps & & 66.1\% & 45.6\% & 55.8\% & -- \\
+11 & nsteps\_corner & & 79.8\% & 51.1\% & 65.4\% & -- \\
+11 & nsteps\_mm & & 73.3\% & 67.0\% & 70.2\% & -- \\
+\midrule
+12 & 500k & \multirow{5}{*}{lane\_keeping, lr, map} & 81.5\% & 73.4\% & 77.5\% & -- \\
+12 & 500k\_lr1e5 & & 90.1\% & 53.1\% & 71.6\% & -- \\
+12 & circuit\_200k & & 77.3\% & 47.4\% & 62.4\% & 8 \\
+12 & circuit\_200k\_lr1e5 & & 62.5\% & 40.9\% & 51.7\% & 21 \\
+12 & lane05\_200k & & 99.4\% & 75.5\% & \textbf{87.5\%} & 18 \\
+\midrule
+13 & circ200k\_hairpin & \multirow{3}{*}{map (hairpin, multimap)} & 87.1\% & 74.2\% & \textbf{80.6\%} & 17 \\
+13 & circ200k\_mm & & 90.3\% & 68.1\% & 79.2\% & -- \\
+13 & mm\_200k & & 75.5\% & 61.6\% & 68.5\% & -- \\
+\midrule
+14 & circ200k\_mm\_s020\_e05 & \multirow{4}{*}{speed, early\_bonus} & 77.2\% & 74.4\% & 75.8\% & 35 \\
+14 & circ200k\_mm\_s040\_e05 & & 75.0\% & 79.0\% & 77.0\% & 23 \\
+14 & mm\_s020\_e05 & & 76.7\% & 59.4\% & 68.0\% & 15 \\
+14 & mm\_s040\_e05 & & 97.9\% & 65.1\% & \textbf{81.5\%} & 16 \\
+\bottomrule
+\end{tabular}
+\caption{Rounds 10 to 14 Ablations Results.}
+\label{tab:phase3}
+\end{table}
+
+
+%==============================================================================
+\section{Phase 4: Tactical Bonuses \& Simplification}
+%==============================================================================
+
+\subsection{Overview}
+
+With robust bases from Phase 3, we aimed for competitive gains. Real racing rewards early aggression: getting ahead at the start, accelerating out of corners, blocking opponents. We added tactical bonuses (Table~\ref{tab:phase4-rewards}). Each round layered more terms.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{ll}
+\toprule
+Term & Implementation \\
+\midrule
+boost & speed reward if route\_completion $<$ 0.05 \\
+accel & extra acceleration bonus in first 0.5s \\
+lead & leading reward in first 15\% of route \\
+same\_lane\_lead & per-step; ahead and same lane \\
+defend\_beside & ahead, opponent in other lane, close \\
+block & extra block bonus in first 0.5s \\
+push\_to\_wall & beside, opponent near wall, first 2s \\
+\bottomrule
+\end{tabular}
+\caption{Phase 4 tactical reward terms (\texttt{env.py}).}
+\label{tab:phase4-rewards}
+\end{table}
+
+By Round 17 the reward had over a dozen tactical coefficients. 
+Performance degraded. We hypothesized that too many terms introduced noise. 
+Round 18 trained a new agent from scratch (not finetuning from n9\_base) with full Round 17 rewards to test whether the problem was finetuning instability; it did not beat n9. 
+Rounds 19 to 20 explored competitive block and push\_to\_wall. 
+Round 21 ablated accel/block coefficients on the n9 base. 
+Round 22 added 200k finetuning to agents ranked 10-12. 
+Table~\ref{tab:phase4} shows the full results for Rounds 15 to 22.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{cllcccl}
+\toprule
+Round & Config & Ablated & Circuit & Hairpin & Avg & \shortstack{Online\\Ranking} \\
+\midrule
+15 & circ200k\_mm\_boost & \multirow{2}{*}{boost, accel, lead} & 97.6\% & 70.2\% & \textbf{83.9\%} & 9 \\
+15 & mm\_boost & & 70.6\% & 44.1\% & 57.4\% & 22 \\
+\midrule
+16 & circ200k\_mm\_boost\_samelane & \multirow{2}{*}{same\_lane\_lead} & 99.2\% & 60.5\% & 79.9\% & 14 \\
+16 & mm\_boost\_samelane & & 88.2\% & 76.5\% & \textbf{82.4\%} & 22 \\
+\midrule
+17 & circ200k\_mm\_boost\_defend & \multirow{2}{*}{defend\_beside} & 54.3\% & 42.9\% & 48.6\% & -- \\
+17 & mm\_boost\_defend & & 88.1\% & 70.7\% & \textbf{79.4\%} & 36 \\
+\midrule
+18 & fresh\_1M & fresh start & 97.3\% & 36.8\% & 67.0\% & 26 \\
+\midrule
+19 & circ200k\_competitive\_block & \multirow{2}{*}{block} & 81.4\% & 50.7\% & 66.0\% & 32 \\
+19 & competitive\_block & & 62.8\% & 69.5\% & 66.2\% & 47 \\
+\midrule
+20 & circ200k\_push\_to\_wall & \multirow{2}{*}{push\_to\_wall} & 99.4\% & 57.8\% & 78.6\% & 22 \\
+20 & push\_to\_wall & & 90.7\% & 63.9\% & \textbf{77.3\%} & 30 \\
+\midrule
+21 & accel\_block & \multirow{4}{*}{base} & 78.8\% & 64.8\% & 71.8\% & 11 \\
+21 & accel\_block\_big & & 78.1\% & 62.5\% & 70.3\% & 12 \\
+21 & early\_accel & & 79.0\% & 66.5\% & 72.8\% & 10 \\
+21 & early\_block & & 89.9\% & 41.3\% & 65.6\% & 10 \\
+21 & circ200k\_accel25 & \multirow{4}{*}{accel, block coeffs} & 94.2\% & 69.8\% & 82.0\% & -- \\
+21 & circ200k\_accel\_block\_big & & 96.8\% & 54.7\% & 75.8\% & 41 \\
+21 & circ200k\_block25 & & 91.2\% & 72.9\% & 82.1\% & 30 \\
+21 & accel35 & & 99.2\% & 66.9\% & \textbf{83.1\%} & 15 \\
+\midrule
+22 & accel\_block\_200k\_more & \multirow{4}{*}{+200k} & 90.3\% & 73.2\% & 81.7\% & 13 \\
+22 & accel\_block\_big\_200k\_more & & 91.0\% & 73.8\% & \textbf{82.4\%} & 15 \\
+22 & early\_accel\_200k\_more & & 90.0\% & 58.9\% & 74.5\% & 12 \\
+22 & early\_block\_200k\_more & & 72.3\% & 57.2\% & 64.7\% & 18 \\
+\bottomrule
+\end{tabular}
+\caption{Rounds 15 to 22 Ablation Results.}
+\label{tab:phase4}
+\end{table}
+
+\subsection{Analysis / Lessons Learnt}
+
+Table~\ref{tab:phase4} shows that early overtake bonuses (accel/block/samelane etc) worked intermittently because it directly rewards aggressive starts without adding many competing signals. 
+Boost/accel/lead on the circuit200k base helped because that base was robust enough to absorb a few extra terms. 
+same\_lane\_lead was a light blocking tactic that did not overload the reward. 
+defend\_beside degraded performance, likely because it introduced a complex spatial condition that conflicted with other terms or was hard to learn.
+
+Training from scratch with full Round 18 did not work potentially due to too many conflicting signals, so the issue was not finetuning instability but the reward design itself. 
+Simplicity won: we stripped all tactical extras and tried adding individual rewards on the n9 base from round 21 onwards. 
+
+Rounds 20 to 22 in Table~\ref{tab:phase4} show that accel35 reached 83.1\% avg. 
+The base configs (rank 10 to 12) reached 65.6--72.8\% avg. Adding 200k more steps (Round 22) improved balance; accel\_block\_big\_200k\_more reached 82.4\% avg, but did not perform the best at rank 15.
+
+Even though the Phase 4 agents had better aggressive racing behavior, it has poorer consistency across the other oppononent trials.
+The original agent in Round 9 that ranked 8 had the most consistent performance across seeds in the online environment. 
+Therefore, that was the best agent that was submitted. 
+%==============================================================================
+\section{Conclusion}
+%==============================================================================
+
+Across 22 rounds, the best-performing agent was \textbf{n9\_best} (Round 9 speed020), which ranked 8 on the online server. Its configuration is minimal: crash\_penalty 14, route\_completion\_coef 15, speed\_coef 0.02, mixed opponents, default horizon, no curriculum, no multimap, no VecNorm, no dense rewards, no lane keeping. Simplicity outperformed complexity; stacking tactical terms (accel, block, defend\_beside, push\_to\_wall) degraded performance or consistency. Online ranking favored agents that generalized well over those with higher offline averages.
+
+\end{document}

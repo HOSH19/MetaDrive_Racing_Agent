@@ -1,0 +1,524 @@
+{
+  "scores": [
+    {
+      "config": "r5_crash12_lane02_speed04",
+      "desc": "Round5: #1 crash12 + lane_keeping 0.02 + speed 0.04",
+      "circuit": 90.2,
+      "hairpin": 93.5,
+      "avg": 91.9,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_lane05_200k",
+      "desc": "Finetune rank8: lane_keeping 0.05, multimap, 200k",
+      "circuit": 99.4,
+      "hairpin": 75.5,
+      "avg": 87.5,
+      "source": "reward_ablation_r14_summary_20260315_191854.json"
+    },
+    {
+      "config": "r5_crash14_route15_lane02",
+      "desc": "Round5: #2 crash14_route15 + lane_keeping 0.02",
+      "circuit": 83.3,
+      "hairpin": 87.3,
+      "avg": 85.3,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "r5_crash14_route15_lane02_speed_scale_speed04",
+      "desc": "Round5: #2 crash14_route15 + lane + speed_scale + speed 0.04",
+      "circuit": 79.2,
+      "hairpin": 89.4,
+      "avg": 84.3,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "r5_crash12_lane02_speed_scale_speed04",
+      "desc": "Round5: #1 crash12 + lane + speed_scale + speed 0.04",
+      "circuit": 83.4,
+      "hairpin": 84.6,
+      "avg": 84.0,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_boost",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, start_boost+accel+speed_threshold+lead",
+      "circuit": 97.6,
+      "hairpin": 70.2,
+      "avg": 83.9,
+      "source": "reward_ablation_r17_summary_20260317_204902.json"
+    },
+    {
+      "config": "ft_r8_n9_accel35",
+      "desc": "N9 + early_accel 35, rank8 base",
+      "circuit": 99.2,
+      "hairpin": 66.9,
+      "avg": 83.1,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_boost_samelane",
+      "desc": "Finetune rank8: 100k multimap, boost+lead+same_lane (blocking tactic)",
+      "circuit": 88.2,
+      "hairpin": 76.5,
+      "avg": 82.4,
+      "source": "reward_ablation_r18_summary_20260316_142955.json"
+    },
+    {
+      "config": "ft_r8_n9_accel_block_big_200k_more",
+      "desc": "Rank 12: N9+accel_block_big + 200k more",
+      "circuit": 91.0,
+      "hairpin": 73.8,
+      "avg": 82.4,
+      "source": "reward_ablation_r28_summary_20260317_121503.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_n9_block25",
+      "desc": "N9 + early_block 25, circuit200k base",
+      "circuit": 91.2,
+      "hairpin": 72.9,
+      "avg": 82.1,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_n9_accel25",
+      "desc": "N9 + early_accel 25, circuit200k base",
+      "circuit": 94.2,
+      "hairpin": 69.8,
+      "avg": 82.0,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_n9_accel_block_200k_more",
+      "desc": "Rank 11: N9+accel_block + 200k more",
+      "circuit": 90.3,
+      "hairpin": 73.2,
+      "avg": 81.7,
+      "source": "reward_ablation_r28_summary_20260317_121503.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_s040_e05",
+      "desc": "Finetune rank8: 100k multimap, speed 0.40, early_bonus 5",
+      "circuit": 97.9,
+      "hairpin": 65.1,
+      "avg": 81.5,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "ft_r8_n9_accel_block_big",
+      "desc": "N9 + early_accel 35 + early_block 35 combined, rank8 base",
+      "circuit": 97.4,
+      "hairpin": 64.3,
+      "avg": 80.8,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_hairpin_200k",
+      "desc": "Finetune circuit_200k (r8): 200k on hairpin",
+      "circuit": 87.1,
+      "hairpin": 74.2,
+      "avg": 80.6,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_boost_samelane",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, boost+lead+same_lane (blocking tactic)",
+      "circuit": 99.2,
+      "hairpin": 60.5,
+      "avg": 79.9,
+      "source": "reward_ablation_r18_summary_20260316_142955.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_boost_defend",
+      "desc": "Finetune rank8: 100k multimap, boost+lead+same_lane+defend+lead_cont+pull_away, 1v1 aggressive",
+      "circuit": 88.1,
+      "hairpin": 70.7,
+      "avg": 79.4,
+      "source": "reward_ablation_r19_summary_20260316_144749.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_200k",
+      "desc": "Finetune circuit_200k (r8): 200k on multimap",
+      "circuit": 90.3,
+      "hairpin": 68.1,
+      "avg": 79.2,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "r5_crash12_lane02",
+      "desc": "Round5: #1 crash12 + lane_keeping 0.02",
+      "circuit": 85.6,
+      "hairpin": 72.8,
+      "avg": 79.2,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_push_to_wall",
+      "desc": "Finetune circuit200k (r8): R17 + push_to_wall, mixed opponents",
+      "circuit": 99.4,
+      "hairpin": 57.8,
+      "avg": 78.6,
+      "source": "reward_ablation_r24_summary_20260317_205415.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_boost_r20",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, R19+early_overtake+early_block+exit_accel+corner_overtake, 1v1",
+      "circuit": 98.5,
+      "hairpin": 57.5,
+      "avg": 78.0,
+      "source": "reward_ablation_r20_summary_20260316_151548.json"
+    },
+    {
+      "config": "ft_r8_500k",
+      "desc": "Finetune rank8: 500k more on multimap, lr 1e-4",
+      "circuit": 81.5,
+      "hairpin": 73.4,
+      "avg": 77.5,
+      "source": "reward_ablation_r14_summary_20260315_191854.json"
+    },
+    {
+      "config": "r5_crash12_lane02_speed_scale",
+      "desc": "Round5: #1 crash12 + lane_keeping 0.02 + speed_scale_by_lane_safety",
+      "circuit": 78.6,
+      "hairpin": 76.4,
+      "avg": 77.5,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_push_to_wall",
+      "desc": "Finetune rank8: R17 + push_to_wall (opponent near wall when beside at start), mixed",
+      "circuit": 90.7,
+      "hairpin": 63.9,
+      "avg": 77.3,
+      "source": "reward_ablation_r24_summary_20260317_205415.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_s040_e05",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, speed 0.40, early_bonus 5",
+      "circuit": 75.0,
+      "hairpin": 79.0,
+      "avg": 77.0,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "r5_crash14_route15_lane02_speed_scale_nsteps2048",
+      "desc": "Round5: #2 crash14_route15 + lane + speed_scale + n_steps 2048",
+      "circuit": 81.0,
+      "hairpin": 73.1,
+      "avg": 77.0,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_s020_e05",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, speed 0.20, early_bonus 5",
+      "circuit": 77.2,
+      "hairpin": 74.4,
+      "avg": 75.8,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_n9_accel_block_big",
+      "desc": "N9 + early_accel 35 + early_block 35 combined, circuit200k base",
+      "circuit": 96.8,
+      "hairpin": 54.7,
+      "avg": 75.8,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "r5_crash14_route15_lane02_speed_scale",
+      "desc": "Round5: #2 crash14_route15 + lane_keeping 0.02 + speed_scale_by_lane_safety",
+      "circuit": 96.0,
+      "hairpin": 55.3,
+      "avg": 75.7,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "r5_crash12_lane02_speed04_nsteps2048",
+      "desc": "Round5: #1 crash12 + lane_keeping 0.02 + speed 0.04 + n_steps 2048",
+      "circuit": 71.0,
+      "hairpin": 80.3,
+      "avg": 75.6,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "r5_crash12_lane02_speed_scale_nsteps2048",
+      "desc": "Round5: #1 crash12 + lane + speed_scale + n_steps 2048",
+      "circuit": 77.9,
+      "hairpin": 72.9,
+      "avg": 75.4,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_n9_block25",
+      "desc": "N9 + early_block 25, rank8 base",
+      "circuit": 81.2,
+      "hairpin": 67.8,
+      "avg": 74.5,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_n9_plus_early_accel_200k_more",
+      "desc": "Rank 10: N9+early_accel + 200k more",
+      "circuit": 90.0,
+      "hairpin": 58.9,
+      "avg": 74.5,
+      "source": "reward_ablation_r28_summary_20260317_121503.json"
+    },
+    {
+      "config": "r5_crash14_route15_lane02_speed04",
+      "desc": "Round5: #2 crash14_route15 + lane_keeping 0.02 + speed 0.04",
+      "circuit": 67.9,
+      "hairpin": 80.5,
+      "avg": 74.2,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_n9_accel_block",
+      "desc": "N9 + early_accel 25 + early_block 25 combined, rank8 base",
+      "circuit": 90.4,
+      "hairpin": 54.3,
+      "avg": 72.3,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_500k_lr1e5",
+      "desc": "Finetune rank8: 500k on multimap, lr 1e-5",
+      "circuit": 90.1,
+      "hairpin": 53.1,
+      "avg": 71.6,
+      "source": "reward_ablation_r14_summary_20260315_191854.json"
+    },
+    {
+      "config": "r5_crash14_route15_lane02_speed04_nsteps2048",
+      "desc": "Round5: #2 crash14_route15 + lane + speed 0.04 + n_steps 2048",
+      "circuit": 73.5,
+      "hairpin": 69.3,
+      "avg": 71.4,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "r5_crash12_lane02_nsteps2048",
+      "desc": "Round5: #1 crash12 + lane_keeping 0.02 + n_steps 2048",
+      "circuit": 95.4,
+      "hairpin": 44.8,
+      "avg": 70.1,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_s050_e15",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, speed 0.50, early_bonus 15",
+      "circuit": 96.2,
+      "hairpin": 42.1,
+      "avg": 69.1,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "ft_r8_multimap_200k",
+      "desc": "Finetune rank8: 200k on multimap, lr 1e-4",
+      "circuit": 75.5,
+      "hairpin": 61.6,
+      "avg": 68.5,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_s020_e05",
+      "desc": "Finetune rank8: 100k multimap, speed 0.20, early_bonus 5",
+      "circuit": 76.7,
+      "hairpin": 59.4,
+      "avg": 68.0,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "r21_new_agent_1M",
+      "desc": "New agent from scratch: 1M steps, R20 rewards (early_accel+early_overtake+early_block+exit_accel+corner_overtake), 1v1 aggressive",
+      "circuit": 97.3,
+      "hairpin": 36.8,
+      "avg": 67.0,
+      "source": "reward_ablation_r21_summary_20260316_170651.json"
+    },
+    {
+      "config": "ft_r8_competitive_block",
+      "desc": "Finetune rank8: competitive racing (cut-in block + stay in front), 1v1 aggressive",
+      "circuit": 62.8,
+      "hairpin": 69.5,
+      "avg": 66.2,
+      "source": "reward_ablation_r23_summary_20260317_205131.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_competitive_block",
+      "desc": "Finetune circuit200k (r8): competitive racing (cut-in block + stay in front), 1v1 aggressive",
+      "circuit": 81.4,
+      "hairpin": 50.7,
+      "avg": 66.0,
+      "source": "reward_ablation_r23_summary_20260317_205131.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_s035_e10",
+      "desc": "Finetune rank8: 100k multimap, speed 0.35, early_bonus 10",
+      "circuit": 81.1,
+      "hairpin": 50.4,
+      "avg": 65.8,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "ft_r8_1M",
+      "desc": "Finetune rank8: 1M more on multimap, lr 1e-4",
+      "circuit": 81.0,
+      "hairpin": 49.5,
+      "avg": 65.2,
+      "source": "reward_ablation_r14_summary_20260315_191854.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_n9_accel_block",
+      "desc": "N9 + early_accel 25 + early_block 25 combined, circuit200k base",
+      "circuit": 79.0,
+      "hairpin": 50.9,
+      "avg": 64.9,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_n9_plus_early_block_200k_more",
+      "desc": "Rank 10: N9+early_block + 200k more",
+      "circuit": 72.3,
+      "hairpin": 57.2,
+      "avg": 64.7,
+      "source": "reward_ablation_r28_summary_20260317_121503.json"
+    },
+    {
+      "config": "ft_r8_200k_lr1e5",
+      "desc": "Finetune rank8: 200k on multimap, lr 1e-5",
+      "circuit": 77.6,
+      "hairpin": 51.4,
+      "avg": 64.5,
+      "source": "reward_ablation_r14_summary_20260315_191854.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_s050_e15",
+      "desc": "Finetune rank8: 100k multimap, speed 0.50, early_bonus 15",
+      "circuit": 59.6,
+      "hairpin": 66.9,
+      "avg": 63.3,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "r5_crash14_route15_lane02_nsteps2048",
+      "desc": "Round5: #2 crash14_route15 + lane_keeping 0.02 + n_steps 2048",
+      "circuit": 77.9,
+      "hairpin": 48.3,
+      "avg": 63.1,
+      "source": "reward_ablation_r5_summary_20260312_232021.json"
+    },
+    {
+      "config": "ft_r8_circuit_200k",
+      "desc": "Finetune rank8: 200k on circuit to recover circuit perf",
+      "circuit": 77.3,
+      "hairpin": 47.4,
+      "avg": 62.4,
+      "source": "reward_ablation_r14_summary_20260315_191854.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_circuit_200k_lane02",
+      "desc": "Finetune circuit_200k (r8): 200k more circuit, lane_keeping 0.02",
+      "circuit": 72.0,
+      "hairpin": 51.2,
+      "avg": 61.6,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_circuit_200k",
+      "desc": "Finetune circuit_200k (r8): 200k more on circuit",
+      "circuit": 71.6,
+      "hairpin": 51.0,
+      "avg": 61.3,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "ft_r8_n9_accel25",
+      "desc": "N9 + early_accel 25, rank8 base",
+      "circuit": 78.7,
+      "hairpin": 43.8,
+      "avg": 61.3,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_n9_block35",
+      "desc": "N9 + early_block 35, rank8 base",
+      "circuit": 87.2,
+      "hairpin": 34.5,
+      "avg": 60.9,
+      "source": "reward_ablation_r26_summary_20260317_210855.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_circuit_200k_lane05",
+      "desc": "Finetune circuit_200k (r8): 200k more circuit, lane_keeping 0.05",
+      "circuit": 76.8,
+      "hairpin": 38.8,
+      "avg": 57.8,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_boost",
+      "desc": "Finetune rank8: 100k multimap, start_boost+accel+speed_threshold+lead",
+      "circuit": 70.6,
+      "hairpin": 44.1,
+      "avg": 57.4,
+      "source": "reward_ablation_r17_summary_20260316_140339.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_s035_e10",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, speed 0.35, early_bonus 10",
+      "circuit": 63.7,
+      "hairpin": 50.1,
+      "avg": 56.9,
+      "source": "reward_ablation_r16_summary_20260315_222223.json"
+    },
+    {
+      "config": "ft_r8_circuit_200k_lane02",
+      "desc": "Finetune rank8: 200k circuit, lane_keeping 0.02",
+      "circuit": 79.5,
+      "hairpin": 28.0,
+      "avg": 53.8,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "ft_r8_multimap_100k_boost_r20",
+      "desc": "Finetune rank8: 100k multimap, R19+early_overtake+early_block+exit_accel+corner_overtake, 1v1",
+      "circuit": 61.8,
+      "hairpin": 42.5,
+      "avg": 52.1,
+      "source": "reward_ablation_r20_summary_20260316_151548.json"
+    },
+    {
+      "config": "ft_r8_circuit_200k_lr1e5",
+      "desc": "Finetune rank8: 200k on circuit, lr 1e-5",
+      "circuit": 62.5,
+      "hairpin": 40.9,
+      "avg": 51.7,
+      "source": "reward_ablation_r14_summary_20260315_191854.json"
+    },
+    {
+      "config": "ft_r8_hairpin_200k",
+      "desc": "Finetune rank8: 200k on hairpin",
+      "circuit": 71.6,
+      "hairpin": 31.5,
+      "avg": 51.5,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    },
+    {
+      "config": "ft_r8_circuit200k_multimap_100k_boost_defend",
+      "desc": "Finetune circuit_200k (r8): 100k multimap, boost+lead+same_lane+defend+lead_cont+pull_away, 1v1 aggressive",
+      "circuit": 54.3,
+      "hairpin": 42.9,
+      "avg": 48.6,
+      "source": "reward_ablation_r19_summary_20260316_144749.json"
+    },
+    {
+      "config": "ft_r8_circuit_200k_lane05",
+      "desc": "Finetune rank8: 200k circuit, lane_keeping 0.05",
+      "circuit": 45.0,
+      "hairpin": 36.9,
+      "avg": 40.9,
+      "source": "reward_ablation_r15_summary_20260315_210609.json"
+    }
+  ]
+}
